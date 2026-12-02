@@ -113,9 +113,10 @@ export default function DashboardPage() {
   const [userEmail, setUserEmail] = useState('');
   const [userId, setUserId] = useState<string | null>(null);
   // Derive display initials from userEmail when no avatar is set
+  // Fallback to 'N' so the avatar circle always has content
   const initials = !userAvatar && userEmail
     ? userEmail.trim().charAt(0).toUpperCase()
-    : '';
+    : 'N';
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [showGuestBanner, setShowGuestBanner] = useState(true);
   // New simplified state for the redesigned layout
@@ -910,12 +911,12 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-[#07090e] text-slate-100 font-sans selection:bg-indigo-500/30">
       {/* ── HEADER removed: Boosts primary CTA focus while preserving a clean 3-item navigation bar ── */}
       {/* We keep the streak counter, XP/Rank, and profile in the nav area below */}
-      <div className="bg-[#07090e] border-b border-slate-900/60">
+      <div className="bg-[#07090e] border-b border-indigo-600/60 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 flex-1 min-w-0">
               {/* Streak counter */}
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-900/80 bg-slate-950/50">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-indigo-600/50 bg-slate-950/50">
                 <span className="text-lg leading-none">🔥</span>
                 <div>
                   <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Streak</p>
@@ -923,7 +924,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               {/* XP / Rank display */}
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-900/80 bg-slate-950/50 ml-2 flex-1 min-w-0">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-indigo-600/50 bg-slate-950/50 ml-2 flex-1 min-w-0">
                 <div className="text-lg leading-none flex-shrink-0">
                   {levelTitle === 'Novice' ? '🌱' : levelTitle === 'Apprentice' ? '🌿' : levelTitle === 'Journeyman' ? '🌳' : levelTitle === 'Expert' ? '🌲' : '⭐'}
                 </div>
@@ -939,7 +940,7 @@ export default function DashboardPage() {
               <div className="relative">
                 <button
                   onClick={() => setIsSettingsOpen(prev => !prev)}
-                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border border-slate-800 hover:border-indigo-500 focus:outline-none transition relative overflow-hidden bg-indigo-600 shadow-lg"
+                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-2 border-indigo-600 hover:border-indigo-500 focus:outline-none transition relative overflow-hidden bg-indigo-600 shadow-lg"
                   aria-expanded={isSettingsOpen}
                   aria-haspopup="true"
                   aria-label="Open profile menu"
@@ -953,10 +954,10 @@ export default function DashboardPage() {
 
                 {/* Dropdown panel */}
                 {isSettingsOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-slate-950/95 border border-slate-900 p-2.5 rounded-2xl shadow-2xl backdrop-blur-xl flex flex-col gap-1.5 z-50">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-slate-950/95 border border-indigo-600 p-2.5 rounded-2xl shadow-2xl backdrop-blur-xl flex flex-col gap-1.5 z-50">
                     <div className="px-2 py-1.5">
                       <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 truncate">Account</p>
-                      <p className="text-xs text-slate-200 font-semibold truncate bg-slate-900/80 px-2.5 py-1.5 rounded-xl border border-slate-900">{isGuest ? 'Guest Mode' : (userEmail || 'Active Student')}</p>
+                      <p className="text-xs text-slate-200 font-semibold truncate bg-slate-900/80 px-2.5 py-1.5 rounded-xl border border-indigo-600">{isGuest ? 'Guest Mode' : (userEmail || 'Active Student')}</p>
                     </div>
 
                     <button
@@ -1003,7 +1004,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Main layout: clean hero + content area ── */}
-      <div className="flex-1 flex flex-col p-4 sm:p-6 gap-4 sm:gap-5 max-h-[calc(100vh-48px)] overflow-y-auto">
+      <div className="flex-1 flex flex-col p-6 sm:p-8 gap-6 sm:gap-8 max-h-[calc(100vh-64px)] overflow-y-auto">
         {/* ── FLEXIBLE ROW: Practice card (top) + progress strip (bottom) ── */}
         <div className="grid grid-cols-1 xl:grid-cols-6 gap-4 sm:gap-5 h-full">
           {/* ── Left: practice card (main action) — spans 3 cols on xl, 1 on mobile ── */}
@@ -1169,7 +1170,7 @@ export default function DashboardPage() {
         {/* ── Progress strip: keep the primary CTA fully visible ── */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
           {/* Daily goal / streak card */}
-          <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl p-3 sm:p-4 flex items-center gap-3">
+          <div className="bg-slate-950/40 border border-indigo-600/50 rounded-2xl p-3 sm:p-4 flex items-center gap-3">
             <div className="text-2xl sm:text-3xl leading-none flex-shrink-0">🔥</div>
             <div>
               <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Current Streak</p>
@@ -1179,7 +1180,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Daily goal progress */}
-          <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl p-3 sm:p-4">
+          <div className="bg-slate-950/40 border border-indigo-600/50 rounded-2xl p-3 sm:p-4">
             <div className="flex items-center justify-between mb-1.5">
               <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Daily Goal</p>
               <p className={`text-xs font-black ${dailyGoalMet ? 'text-emerald-400' : 'text-slate-400'}`}>
