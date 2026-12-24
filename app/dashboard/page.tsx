@@ -1005,51 +1005,8 @@ export default function DashboardPage() {
 
       {/* ── Main layout: clean hero + content area ── */}
       <div className="flex-1 flex flex-col p-6 sm:p-8 gap-6 sm:gap-8 max-h-[calc(100vh-64px)] overflow-y-auto">
-        {/* ── FLEXIBLE ROW: Practice card (top) + progress strip (bottom) ── */}
-        <div className="grid grid-cols-1 xl:grid-cols-6 gap-4 sm:gap-5 h-full">
-          {/* ── Left: practice card (main action) — spans 3 cols on xl, 1 on mobile ── */}
-          {/* Duolingo-style prompt — encourage users to start Duolingo activities first */}
-          <div className="bg-indigo-600/5 rounded-2xl p-4 sm:p-5 text-center mb-3 sm:mb-5 border border-indigo-600/30 animate-pulse" aria-live="polite">
-            <p className="text-sm font-medium text-indigo-100">Start your Duolingo practice now!</p>
-            <p className="text-xs text-indigo-200 mt-1">Focused sessions with spaced repetition for maximum retention</p>
-          </div>
-          <div className="xl:col-span-3 flex flex-col gap-4 min-h-0">
-            {/* Ollie's Daily Practice — single primary CTA, top of screen */}
-            <PracticeCard
-              ollieState={ollieState || 'neutral'}
-              ollieSpeech={ollieSpeech || "Ollie's waiting for your answer..."}
-              ollieConfetti={ollieConfetti}
-              bestTime={dailyGoalMet ? streakData.current : 0}
-              showStartButton={true}
-              startButtonLabel="Start 10-Min Practice"
-              startButtonDisabled={isGenerating || isGrading || isAuthLoading || showGuestBanner}
-              onCardClick={() => { if (showGuestBanner) setShowGuestBanner(false); }}
-              onStartClick={() => {
-                if (showGuestBanner) {
-                  setShowGuestBanner(false);
-                  return;
-                }
-                // Trigger practice start: generate a challenge (if needed) then begin 10 min
-                if (!isGenerating && !isGrading) {
-                  setIsGenerating(true);
-                  // Simulate a 10-min practice session start
-                  setShowConfetti(false);
-                  // After a short simulated delay, reset and celebrate
-                  setTimeout(() => {
-                    setIsGenerating(false);
-                    setShowConfetti(true);
-                    setTimeout(() => setShowConfetti(false), 3000);
-                  }, 1500);
-                }
-              }}
-            />
-          </div>
 
-          {/* ── Right: collapsible "Custom Practice" accordion ── */}
-          <div className="xl:col-span-3 flex flex-col gap-3 min-h-0">
-            {/* Collapsible configurator — hidden by default so first-time users stay focused on the primary CTA */}
-            <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl overflow-hidden flex-1 min-h-0 flex flex-col">
-              <button
+  {/* ── Right: collapsible "Custom Practice" accordion ── */}  <div className="xl:col-span-3 flex flex-col gap-3 min-h-0">  {/* Collapsible configurator — hidden by default so first-time users stay focused on the primary CTA */}  <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl overflow-hidden flex-1 min-h-0 flex flex-col">              <button
                 className="w-full flex items-center justify-between px-4 py-3 text-sm font-bold text-indigo-400 uppercase tracking-wider hover:bg-slate-900/40 transition"
                 aria-expanded={isConfiguratorOpen}
                 aria-controls="custom-practice-panel"
@@ -1065,10 +1022,7 @@ export default function DashboardPage() {
                 <span className={`text-lg transition-transform ${isConfiguratorOpen ? 'rotate-180' : ''}`}>▼</span>
               </button>
               {isConfiguratorOpen && (
-                <div id="custom-practice-panel" className="px-4 py-3 space-y-3 flex-1 overflow-hidden">
-                  {/* Subject selector */}
-                  <div className="space-y-1.5">
-                    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500">Subject</label>
+  <div id="custom-practice-panel" className="px-4 py-3 space-y-3 flex-1 overflow-hidden">  {/* Subject selector */}  <div className="space-y-1.5">                    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500">Subject</label>
                     <select
                       value={activeSubject}
                       onChange={(e) => setActiveSubject(e.target.value)}
@@ -1078,11 +1032,8 @@ export default function DashboardPage() {
                         <option key={subject} value={subject}>{subject}</option>
                       ))}
                     </select>
-                  </div>
-
-                  {/* Topic mix */}
-                  <div className="space-y-1.5">
-                    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500">Topic Mix</label>
+  </div>
+  {/* Topic mix */}  <div className="space-y-1.5">                    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500">Topic Mix</label>
                     <select
                       value={selectedTopic}
                       onChange={(e) => setSelectedTopic(e.target.value)}
@@ -1092,11 +1043,8 @@ export default function DashboardPage() {
                         <option key={topic} value={topic}>{topic}</option>
                       ))}
                     </select>
-                  </div>
-
-                  {/* Skill / format */}
-                  <div className="space-y-1.5">
-                    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500">Target Skill</label>
+  </div>
+  {/* Skill / format */}  <div className="space-y-1.5">                    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500">Target Skill</label>
                     <select
                       value={selectedSkill}
                       onChange={(e) => setSelectedSkill(e.target.value)}
@@ -1106,11 +1054,8 @@ export default function DashboardPage() {
                         <option key={skill} value={skill}>{skill}</option>
                       ))}
                     </select>
-                  </div>
-
-                  {/* Custom mode toggle */}
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400">Custom mode</span>
+  </div>
+  {/* Custom mode toggle */}  <div className="flex items-center justify-between">                    <span className="text-xs font-bold text-slate-400">Custom mode</span>
                     <button
                       type="button"
                       onClick={() => setIsCustomMode(prev => !prev)}
@@ -1118,10 +1063,8 @@ export default function DashboardPage() {
                     >
                       <span className={`absolute top-0.5 w-4.5 h-4.5 rounded-full bg-white shadow transition-transform ${isCustomMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
                     </button>
-                  </div>
-
-                  {/* Generate button */}
-                  <button
+  </div>
+  {/* Generate button */}                  <button
                     type="button"
                     onClick={() => {
                       setIsGenerating(true);
@@ -1166,11 +1109,54 @@ export default function DashboardPage() {
                   >
                     {isGenerating ? 'Generating...' : 'Generate Challenge'}
                   </button>
-                </div>
-              )}
-            </div>
+  </div>              )}
+  </div>  </div>        </div>
+        {/* ── FLEXIBLE ROW: Practice card (top) + progress strip (bottom) ── */}
+        <div className="grid grid-cols-1 xl:grid-cols-6 gap-4 sm:gap-5 h-full">
+          {/* ── Left: practice card (main action) — spans 3 cols on xl, 1 on mobile ── */}
+
+          <div className="xl:col-span-3 flex flex-col gap-4 min-h-0">
+            {/* Ollie's Daily Practice — single primary CTA, top of screen */}
+            <PracticeCard
+              ollieState={ollieState || 'neutral'}
+              ollieSpeech={ollieSpeech || "Ollie's waiting for your answer..."}
+              ollieConfetti={ollieConfetti}
+              bestTime={dailyGoalMet ? streakData.current : 0}
+              showStartButton={true}
+              startButtonLabel="Start 10-Min Practice"
+              startButtonDisabled={isGenerating || isGrading || isAuthLoading || showGuestBanner}
+              onCardClick={() => { if (showGuestBanner) setShowGuestBanner(false); }}
+              onStartClick={() => {
+                if (showGuestBanner) {
+                  setShowGuestBanner(false);
+                  return;
+                }
+                // Trigger practice start: generate a challenge (if needed) then begin 10 min
+                if (!isGenerating && !isGrading) {
+                  setIsGenerating(true);
+                  // Simulate a 10-min practice session start
+                  setShowConfetti(false);
+                  // After a short simulated delay, reset and celebrate
+                  setTimeout(() => {
+                    setIsGenerating(false);
+                    setShowConfetti(true);
+                    setTimeout(() => setShowConfetti(false), 3000);
+                  }, 1500);
+                }
+              }}
+            />
           </div>
-        </div>
+
+          {/* Start your practice here button */}
+          <div className="col-span-6 flex justify-center py-8">
+            <button
+              className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-full text-lg transition"
+              onClick={() => { if (showGuestBanner) setShowGuestBanner(false); }}
+            >
+              Start your practice here
+            </button>
+          </div>
+
 
         {/* ── Progress strip: keep the primary CTA fully visible ── */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
