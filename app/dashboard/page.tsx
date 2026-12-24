@@ -1008,6 +1008,11 @@ export default function DashboardPage() {
         {/* ── FLEXIBLE ROW: Practice card (top) + progress strip (bottom) ── */}
         <div className="grid grid-cols-1 xl:grid-cols-6 gap-4 sm:gap-5 h-full">
           {/* ── Left: practice card (main action) — spans 3 cols on xl, 1 on mobile ── */}
+          {/* Duolingo-style prompt — encourage users to start Duolingo activities first */}
+          <div className="bg-indigo-600/5 rounded-2xl p-4 sm:p-5 text-center mb-3 sm:mb-5 border border-indigo-600/30 animate-pulse" aria-live="polite">
+            <p className="text-sm font-medium text-indigo-100">Start your Duolingo practice now!</p>
+            <p className="text-xs text-indigo-200 mt-1">Focused sessions with spaced repetition for maximum retention</p>
+          </div>
           <div className="xl:col-span-3 flex flex-col gap-4 min-h-0">
             {/* Ollie's Daily Practice — single primary CTA, top of screen */}
             <PracticeCard
