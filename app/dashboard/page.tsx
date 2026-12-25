@@ -29,6 +29,9 @@ import TestimonialPrompt, { recordCompletedScan, shouldShowTestimonial } from '@
 import WeeklyDigestPanel from '@/app/components/WeeklyDigestPanel';
 import WaitlistGateModal from '@/app/components/WaitlistGateModal';
 import PracticeCard from '@/app/components/PracticeCard';
+import DashboardNavRail from '@/app/components/DashboardNavRail';
+import StatusSidebar from '@/app/components/StatusSidebar';
+import ActivityTimeline from '@/app/components/ActivityTimeline';
 import { getLevelConfig, getLevelTitle, getNextLevelXp, getPrevLevelXp, LEVEL_THRESHOLDS, playGradeCompleteSound, playLevelUpSound, playAchievementSound, isDailyGoalMet, ACHIEVEMENT_DEFS, calculateXpDecay, getDecayWarning } from '@/lib/gamification';
 import { getOllieFeedback, triggerStreakReminder } from '@/lib/ollie-dialogue';
 import { SKILL_LABELS, TOPIC_SUMMARIES, detectSubTopic, isCustomTopic } from '@/lib/summary-utils';
@@ -909,6 +912,22 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-100 font-sans selection:bg-indigo-500/30">
+      {/* Left Navigation Rail - fixed on desktop, hidden on mobile */}
+      <div className="hidden md:block fixed left-0 top-0 h-full z-40">
+        <DashboardNavRail isOpen={isMobileSidebarOpen} setIsOpen={setIsMobileSidebarOpen} />
+      </div>
+      {/* Right Status Sidebar - sticky on large screens, hidden on smaller */}
+      <div className="hidden lg:block fixed right-0 top-20 z-30">
+        <StatusSidebar
+          streakData={streakData}
+          levelTitle={levelTitle}
+          masteryPoints={masteryPoints}
+          xpProgress={xpProgress}
+          dailyGoalMet={dailyGoalMet}
+          achievements={achievements}
+          achievementsLength={ACHIEVEMENT_DEFS.length}
+        />
+      </div>
       {/* ── HEADER removed: Boosts primary CTA focus while preserving a clean 3-item navigation bar ── */}
       {/* We keep the streak counter, XP/Rank, and profile in the nav area below */}
       <div className="bg-[#07090e] border-b border-indigo-600/60 shadow-sm">
@@ -1095,6 +1114,8 @@ export default function DashboardPage() {
             </button>
           </div>
 
+          {/* Activity Timeline - winding S-curve path of units and nodes */}
+          <ActivityTimeline />
 
         {/* ── Progress strip: keep the primary CTA fully visible ── */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
