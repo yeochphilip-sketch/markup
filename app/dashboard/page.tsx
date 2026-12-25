@@ -1004,116 +1004,51 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Main layout: clean hero + content area ── */}
-      <div className="flex-1 flex flex-col p-6 sm:p-8 gap-6 sm:gap-8 max-h-[calc(100vh-64px)] overflow-y-auto">
 
-  {/* ── Right: collapsible "Custom Practice" accordion ── */}  <div className="xl:col-span-3 flex flex-col gap-3 min-h-0">  {/* Collapsible configurator — hidden by default so first-time users stay focused on the primary CTA */}  <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl overflow-hidden flex-1 min-h-0 flex flex-col">              <button
-                className="w-full flex items-center justify-between px-4 py-3 text-sm font-bold text-indigo-400 uppercase tracking-wider hover:bg-slate-900/40 transition"
-                aria-expanded={isConfiguratorOpen}
-                aria-controls="custom-practice-panel"
-                onClick={() => setIsConfiguratorOpen(prev => !prev)}
-              >
-                <span className="flex items-center gap-2">
-                  <span className="text-lg">🎛️</span>
-                  <span>Custom Practice</span>
-                  {isCustomMode && (
-                    <span className="text-[9px] font-black text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded-full">ON</span>
-                  )}
-                </span>
-                <span className={`text-lg transition-transform ${isConfiguratorOpen ? 'rotate-180' : ''}`}>▼</span>
-              </button>
-              {isConfiguratorOpen && (
-  <div id="custom-practice-panel" className="px-4 py-3 space-y-3 flex-1 overflow-hidden">  {/* Subject selector */}  <div className="space-y-1.5">                    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500">Subject</label>
-                    <select
-                      value={activeSubject}
-                      onChange={(e) => setActiveSubject(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                    >
-                      {(Object.keys(SYLLABUS_MAP) as Array<keyof typeof SYLLABUS_MAP>).map(subject => (
-                        <option key={subject} value={subject}>{subject}</option>
-                      ))}
-                    </select>
+  {/* ── Custom Practice configurator (moved to top) ── */}
+  <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl p-4 space-y-3 mb-6">
+    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500 mb-2">Subject</label>
+    <select
+      value={activeSubject}
+      onChange={(e) => setActiveSubject(e.target.value)}
+      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+    >
+      {(Object.keys(SYLLABUS_MAP) as Array<keyof typeof SYLLABUS_MAP>).map(subject => (
+        <option key={subject} value={subject}>{subject}</option>
+      ))}
+    </select>
+    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500 mb-2">Topic Mix</label>
+    <select
+      value={selectedTopic}
+      onChange={(e) => setSelectedTopic(e.target.value)}
+      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+    >
+      {(Object.keys(SYLLABUS_MAP[activeSubject]).includes("topics") ? (SYLLABUS_MAP[activeSubject] as {topics: string[]}).topics : []).map((topic: string) => (
+        <option key={topic} value={topic}>{topic}</option>
+      ))}
+    </select>
+    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500 mb-2">Target Skill</label>
+    <select
+      value={selectedSkill}
+      onChange={(e) => setSelectedSkill(e.target.value)}
+      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+    >
+      {(Object.keys(SYLLABUS_MAP[activeSubject]).includes("skills") ? (SYLLABUS_MAP[activeSubject] as {skills: string[]}).skills : []).map((skill: string) => (
+        <option key={skill} value={skill}>{skill}</option>
+      ))}
+    </select>
+    <div className="flex items-center justify-between">
+      <span className="text-xs font-bold text-slate-400">Custom mode</span>
+      <button
+        type="button"
+        onClick={() => setIsCustomMode(prev => !prev)}
+        className={`relative w-10 h-5.5 rounded-full transition-colors ${isCustomMode ? "bg-indigo-500" : "bg-slate-700"}`}
+      >
+        <span className={`absolute top-0.5 w-4.5 h-4.5 rounded-full bg-white shadow transition-transform ${isCustomMode ? "translate-x-5" : "translate-x-0.5"}`} />
+      </button>
+    </div>
   </div>
-  {/* Topic mix */}  <div className="space-y-1.5">                    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500">Topic Mix</label>
-                    <select
-                      value={selectedTopic}
-                      onChange={(e) => setSelectedTopic(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                    >
-                      {(Object.keys(SYLLABUS_MAP[activeSubject]).includes('topics') ? (SYLLABUS_MAP[activeSubject] as {topics: string[]}).topics : []).map((topic: string) => (
-                        <option key={topic} value={topic}>{topic}</option>
-                      ))}
-                    </select>
-  </div>
-  {/* Skill / format */}  <div className="space-y-1.5">                    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500">Target Skill</label>
-                    <select
-                      value={selectedSkill}
-                      onChange={(e) => setSelectedSkill(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                    >
-                      {(Object.keys(SYLLABUS_MAP[activeSubject]).includes('skills') ? (SYLLABUS_MAP[activeSubject] as {skills: string[]}).skills : []).map((skill: string) => (
-                        <option key={skill} value={skill}>{skill}</option>
-                      ))}
-                    </select>
-  </div>
-  {/* Custom mode toggle */}  <div className="flex items-center justify-between">                    <span className="text-xs font-bold text-slate-400">Custom mode</span>
-                    <button
-                      type="button"
-                      onClick={() => setIsCustomMode(prev => !prev)}
-                      className={`relative w-10 h-5.5 rounded-full transition-colors ${isCustomMode ? 'bg-indigo-500' : 'bg-slate-700'}`}
-                    >
-                      <span className={`absolute top-0.5 w-4.5 h-4.5 rounded-full bg-white shadow transition-transform ${isCustomMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                    </button>
-  </div>
-  {/* Generate button */}                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsGenerating(true);
-                      // Simulate generate
-                      setTimeout(() => {
-                        setIsGenerating(false);
-                        setChallenge({
-                          backgroundContext: 'Generated challenge loaded.',
-                          sourceAProvenance: 'Source A provenance.',
-                          sourceA: 'Source A contents.',
-                          sourceBProvenance: 'Source B provenance.',
-                          sourceB: 'Source B contents.',
-                          sourceCProvenance: undefined,
-                          sourceC: undefined,
-                          sourceDProvenance: undefined,
-                          sourceD: undefined,
-                          sourceEProvenance: undefined,
-                          sourceE: undefined,
-                          questionPrompt: 'Grading question prompt.',
-                          sbcsPrompt: 'SBCS prompt.',
-                          seqPrompt: 'SEQ prompt.',
-                          srqPrompt: 'SRQ prompt.',
-                          partA_Inference: undefined,
-                          partB_Comparison: undefined,
-                          partC_Purpose: undefined,
-                          partD_Reliability: undefined,
-                          partE_Assertion: undefined,
-                          srqBackgroundContext: undefined,
-                          srqQuestionA: undefined,
-                          srqQuestionB: undefined,
-                          seqQuestion1: undefined,
-                          seqQuestion2: undefined,
-                          seqQuestion3: undefined,
-                          isAllFormats: false,
-                          suggestedAnswer: '',
-                        });
-                        setEvaluation({ scoreEstimate: '', critique: [], segments: [], confidence: 0, a1Upgrade: '' });
-                      }, 1200);
-                    }}
-                    disabled={isGenerating}
-                    className="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white font-black py-3 rounded-xl transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-indigo-900/40"
-                  >
-                    {isGenerating ? 'Generating...' : 'Generate Challenge'}
-                  </button>
-  </div>              )}
-  </div>  </div>        </div>
-        {/* ── FLEXIBLE ROW: Practice card (top) + progress strip (bottom) ── */}
-        <div className="grid grid-cols-1 xl:grid-cols-6 gap-4 sm:gap-5 h-full">
-          {/* ── Left: practice card (main action) — spans 3 cols on xl, 1 on mobile ── */}
+      <div className="flex-1 flex flex-col p-6 sm:p-8 gap-6 sm:gap-8 max-h-[calc(100vh-64px)] overflow-y-auto">
 
           <div className="xl:col-span-3 flex flex-col gap-4 min-h-0">
             {/* Ollie's Daily Practice — single primary CTA, top of screen */}
