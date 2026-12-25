@@ -1086,7 +1086,10 @@ export default function DashboardPage() {
           <div className="col-span-6 flex justify-center py-8">
             <button
               className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-full text-lg transition"
-              onClick={() => { if (showGuestBanner) setShowGuestBanner(false); }}
+              onClick={() => {
+                if (showGuestBanner) setShowGuestBanner(false);
+                router.push('/dashboard/practice');
+              }}
             >
               Start your practice here
             </button>
