@@ -29,8 +29,6 @@ import TestimonialPrompt, { recordCompletedScan, shouldShowTestimonial } from '@
 import WeeklyDigestPanel from '@/app/components/WeeklyDigestPanel';
 import WaitlistGateModal from '@/app/components/WaitlistGateModal';
 import PracticeCard from '@/app/components/PracticeCard';
-import DashboardNavRail from '@/app/components/DashboardNavRail';
-import StatusSidebar from '@/app/components/StatusSidebar';
 import ActivityTimeline from '@/app/components/ActivityTimeline';
 import { getLevelConfig, getLevelTitle, getNextLevelXp, getPrevLevelXp, LEVEL_THRESHOLDS, playGradeCompleteSound, playLevelUpSound, playAchievementSound, isDailyGoalMet, ACHIEVEMENT_DEFS, calculateXpDecay, getDecayWarning } from '@/lib/gamification';
 import { getOllieFeedback, triggerStreakReminder } from '@/lib/ollie-dialogue';
@@ -912,22 +910,6 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-100 font-sans selection:bg-indigo-500/30">
-      {/* Left Navigation Rail - fixed on desktop, hidden on mobile */}
-      <div className="hidden md:block fixed left-0 top-0 h-full z-40">
-        <DashboardNavRail isOpen={isMobileSidebarOpen} setIsOpen={setIsMobileSidebarOpen} />
-      </div>
-      {/* Right Status Sidebar - sticky on large screens, hidden on smaller */}
-      <div className="hidden lg:block fixed right-0 top-20 z-30">
-        <StatusSidebar
-          streakData={streakData}
-          levelTitle={levelTitle}
-          masteryPoints={masteryPoints}
-          xpProgress={xpProgress}
-          dailyGoalMet={dailyGoalMet}
-          achievements={achievements}
-          achievementsLength={ACHIEVEMENT_DEFS.length}
-        />
-      </div>
       {/* ── HEADER removed: Boosts primary CTA focus while preserving a clean 3-item navigation bar ── */}
       {/* We keep the streak counter, XP/Rank, and profile in the nav area below */}
       <div className="bg-[#07090e] border-b border-indigo-600/60 shadow-sm">
@@ -1026,36 +1008,6 @@ export default function DashboardPage() {
 
   {/* ── Custom Practice configurator (moved to top) ── */}
   <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl p-4 space-y-3 mb-6">
-    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500 mb-2">Subject</label>
-    <select
-      value={activeSubject}
-      onChange={(e) => setActiveSubject(e.target.value)}
-      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-    >
-      {(Object.keys(SYLLABUS_MAP) as Array<keyof typeof SYLLABUS_MAP>).map(subject => (
-        <option key={subject} value={subject}>{subject}</option>
-      ))}
-    </select>
-    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500 mb-2">Topic Mix</label>
-    <select
-      value={selectedTopic}
-      onChange={(e) => setSelectedTopic(e.target.value)}
-      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-    >
-      {(Object.keys(SYLLABUS_MAP[activeSubject]).includes("topics") ? (SYLLABUS_MAP[activeSubject] as {topics: string[]}).topics : []).map((topic: string) => (
-        <option key={topic} value={topic}>{topic}</option>
-      ))}
-    </select>
-    <label className="text-[8px] font-black uppercase tracking-widest text-slate-500 mb-2">Target Skill</label>
-    <select
-      value={selectedSkill}
-      onChange={(e) => setSelectedSkill(e.target.value)}
-      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-    >
-      {(Object.keys(SYLLABUS_MAP[activeSubject]).includes("skills") ? (SYLLABUS_MAP[activeSubject] as {skills: string[]}).skills : []).map((skill: string) => (
-        <option key={skill} value={skill}>{skill}</option>
-      ))}
-    </select>
     <div className="flex items-center justify-between">
       <span className="text-xs font-bold text-slate-400">Custom mode</span>
       <button
@@ -1101,19 +1053,6 @@ export default function DashboardPage() {
             />
           </div>
 
-          {/* Start your practice here button */}
-          <div className="col-span-6 flex justify-center py-8">
-            <button
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-full text-lg transition"
-              onClick={() => {
-                if (showGuestBanner) setShowGuestBanner(false);
-                router.push('/dashboard/practice');
-              }}
-            >
-              Start your practice here
-            </button>
-          </div>
-
           {/* Activity Timeline - winding S-curve path of units and nodes */}
           <ActivityTimeline />
 
@@ -1126,16 +1065,6 @@ export default function DashboardPage() {
               <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Current Streak</p>
               <p className="text-lg font-black text-white font-mono">{streakData.current} days</p>
               <p className="text-[9px] text-slate-500">Longest: {streakData.longest} days</p>
-            </div>
-          </div>
-
-          {/* Daily goal progress */}
-          <div className="bg-slate-950/40 border border-indigo-600/50 rounded-2xl p-3 sm:p-4">
-            <div className="flex items-center justify-between mb-1.5">
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Daily Goal</p>
-              <p className={`text-xs font-black ${dailyGoalMet ? 'text-emerald-400' : 'text-slate-400'}`}>
-                {dailyGoalMet ? '✓ Done' : `${(xpProgress.current / xpProgress.nextLevel) * 100}%`}
-              </p>
             </div>
             <div className="h-2 rounded-full bg-slate-900 overflow-hidden">
               <div
