@@ -160,7 +160,7 @@ export default function ActivityTimeline({ subject = 'social-studies' }: { subje
               const offset = OFFSETS[(ui * 3 + ni) % OFFSETS.length];
               const isLast = ni === unit.nodes.length - 1;
               return (
-                <div key={node.id} className="relative flex flex-col items-center" style={{ transform: `translateX(${offset}px)` }}>
+                <div key={node.id} className="relative flex flex-col items-center" style={{ transform: `translateX(${offset}px)`, zIndex: openNode?.id === node.id ? 40 : undefined }}>
                   <NodeCircle node={node} onOpen={setOpenNode} />
                   {/* connector line */}
                   {!isLast && (
@@ -168,7 +168,7 @@ export default function ActivityTimeline({ subject = 'social-studies' }: { subje
                   )}
                   {/* Popover */}
                   {openNode?.id === node.id && (
-                    <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 w-64 bg-slate-950/98 border border-indigo-500/40 rounded-2xl shadow-2xl p-4 animate-fade-in-up">
+                    <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 z-50 w-64 bg-slate-950/98 border border-indigo-500/40 rounded-2xl shadow-2xl p-4 animate-fade-in-up">
                       <p className="text-sm font-black text-white mb-1">{node.title}</p>
                       {node.subtitle && (
                         <p className="text-[11px] text-slate-400 mb-2">{node.subtitle}</p>
