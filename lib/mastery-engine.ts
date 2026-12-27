@@ -30,6 +30,8 @@ export interface DrillItem {
   chapter_id: string;
   skill_id: string;
   level: number;          // 1 → 4
+  source_id: string;      // linked source identifier
+  source_snippet: string; // reusable source text snippet
   is_remediation: boolean;
   error_tag_target: string | null;
   fun_hook: string;       // short plain-English summary
@@ -304,6 +306,8 @@ export function buildSession(
         level: cell.level_unlocked,
         is_remediation: true,
         error_tag_target: tagName,
+        source_id: '',
+        source_snippet: '',
         fun_hook: `Remediate ${tagName.replace(/_/g, ' ')}`,
         exam_keywords: [],
       });
@@ -329,7 +333,9 @@ export function buildSession(
           level: cell.level_unlocked,
           is_remediation: true,
           error_tag_target: tagName,
-          fun_hook: `Remediate ${tagName.replace(/_/g, ' ')}`,
+          source_id: '',
+        source_snippet: '',
+        fun_hook: `Remediate ${tagName.replace(/_/g, ' ')}`,
           exam_keywords: [],
         });
         remediationPicked = true;
@@ -375,6 +381,8 @@ export function buildSession(
       level: dc.cell.level_unlocked,
       is_remediation: false,
       error_tag_target: null,
+      source_id: '',
+      source_snippet: '',
       fun_hook: `Review overdue drill from ${chapterId}`,
       exam_keywords: [],
     });
@@ -400,6 +408,8 @@ export function buildSession(
         level: dc.cell.level_unlocked,
         is_remediation: false,
         error_tag_target: null,
+        source_id: '',
+        source_snippet: '',
         fun_hook: `Review overdue drill`,
         exam_keywords: [],
       });
@@ -450,6 +460,8 @@ export function buildSession(
       level,
       is_remediation: false,
       error_tag_target: null,
+      source_id: '',
+      source_snippet: '',
       fun_hook: `Practice ${cc.key}`,
       exam_keywords: [],
     });
@@ -466,6 +478,8 @@ export function buildSession(
       level: 1,
       is_remediation: false,
       error_tag_target: null,
+      source_id: '',
+      source_snippet: '',
       fun_hook: 'Continue practice',
       exam_keywords: [],
     });

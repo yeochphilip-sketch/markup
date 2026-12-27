@@ -87,7 +87,7 @@ export function cellKey(subject: string, chapterId: string, skillId: string): st
 
 /** Load all cells for a user from Supabase. Returns a Map keyed by cellKey. */
 export async function loadUserCells(
-  supabase: any,
+  supabase: any, // eslint-disable-line @typescript-eslint/no-explicit-any
   userId: string,
 ): Promise<Map<string, CellState>> {
   const cells = new Map<string, CellState>();
@@ -114,7 +114,7 @@ export async function loadUserCells(
 
 /** Upsert a single cell state to Supabase. */
 export async function saveUserCell(
-  supabase: any,
+  supabase: any, // eslint-disable-line @typescript-eslint/no-explicit-any
   userId: string,
   subject: 'ss' | 'history',
   chapterId: string,
@@ -211,7 +211,7 @@ export function applyErrorTags(
   const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
 
   // Decay existing tags
-  for (const [tag, info] of state.error_tags) {
+  for (const [_tag, info] of state.error_tags) {
     const age = now.getTime() - info.last_seen_at.getTime();
     if (age > sevenDaysMs) {
       info.count_7d = Math.max(0, info.count_7d - 1);

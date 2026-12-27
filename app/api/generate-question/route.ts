@@ -9,6 +9,7 @@ import { getGenerateSystemPrompt, getGenerateSystemPrompt70B } from '@/lib/promp
 import { parseJsonWithRepair } from '@/lib/json-repair';
 import { AiCapacityError, isAiCapacityError, aiCapacityResponse, estimateRetryAfterSeconds, AI_CAPACITY_MESSAGE } from '@/lib/ai-capacity';
 import { checkSupabaseRateLimit, GENERATE_QUESTION_LIMIT, rateLimitResponse } from '@/lib/rate-limit-supabase';
+import { getChapterByIdOrTitle, getPrimarySourceSnippet } from '@/lib/chapter-seed-data';
 
 const groq = createOpenAI({
   baseURL: 'https://api.groq.com/openai/v1',
@@ -792,6 +793,21 @@ Previous attempt had issues: ${validationIssues.join('; ')}.`.trim(),
     // Attach the authoritative trial state so the client can stay in sync
     const resultWithTrial = result as Record<string, any>;
     if (trialState) resultWithTrial.trial = trialState;
+
+    // Attach chapter source snippet, fun_hook, and exam_keywords
+    try {
+      const chapter = getChapterByIdOrTitle(resolvedTopic);
+      if (chapter) {
+        const { source_id, source_snippet } = getPrimarySourceSnippet(chapter);
+        resultWithTrial.source_id = source_id;
+        resultWithTrial.source_snippet = source_snippet;
+        resultWithTrial.fun_hook = chapter.fun_hook;
+        resultWithTrial.exam_keywords = chapter.exam_keywords;
+        resultWithTrial.chapter_id = chapter.chapter_id;
+      }
+    } catch (srcErr) {
+      console.warn('[generate] source attach failed (non-fatal):', srcErr);
+    }
 
     return NextResponse.json(result);
   } catch (error: unknown) {

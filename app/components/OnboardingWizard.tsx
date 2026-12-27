@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import type { HistoryTrack } from '@/lib/syllabus';
 
 interface OnboardingWizardProps {
@@ -32,6 +33,7 @@ const LEVEL_OPTIONS = [
 ];
 
 export default function OnboardingWizard({ userId, onComplete }: OnboardingWizardProps) {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
   // null = not answered yet. Elective and Pure are mutually exclusive.
@@ -103,7 +105,8 @@ export default function OnboardingWizard({ userId, onComplete }: OnboardingWizar
     setSaving(false);
     localStorage.setItem(ONBOARDING_KEY, 'true');
     setShow(false);
-    onComplete();
+    router.push('/dashboard');
+    onComplete?.();
   };
 
   const handleSkip = () => {
@@ -120,7 +123,8 @@ export default function OnboardingWizard({ userId, onComplete }: OnboardingWizar
       }).catch(() => {});
     }
     setShow(false);
-    onComplete();
+    router.push('/dashboard');
+    onComplete?.();
   };
 
   if (!show) return null;
