@@ -10,6 +10,8 @@ import { parseJsonWithRepair } from '@/lib/json-repair';
 import { AiCapacityError, isAiCapacityError, aiCapacityResponse, estimateRetryAfterSeconds, AI_CAPACITY_MESSAGE } from '@/lib/ai-capacity';
 import { checkSupabaseRateLimit, GRADE_LIMIT, rateLimitResponse } from '@/lib/rate-limit-supabase';
 import { getXpForLevel, DAILY_GOAL_BONUS_XP, getStreakBonus, calculateXpDecay, checkNewAchievements } from '@/lib/gamification';
+import { updateCell, type CellState } from '@/lib/mastery-engine';
+import { loadUserCells, saveUserCell, normalizeSubject, classifyOutcome, detectErrorTags, applyErrorTags, dbRowToCellState, cellKey } from '@/lib/cell-mastery';
 
 const groq = createOpenAI({
   baseURL: 'https://api.groq.com/openai/v1',
@@ -484,6 +486,84 @@ export async function POST(request: Request) {
       }
     }
 
+    // ── Mastery cell update (Skill × Chapter) ──
+    let updatedCellState: any = null;
+    let detectedTags: string[] = [];
+    if (authUserId) {
+      try {
+        const supabaseForCells = supabase;
+        const cells = await loadUserCells(supabaseForCells, authUserId);
+
+        // Determine skill_id from questionType
+        const qTypeLower = (resolvedQuestionType || '').toLowerCase();
+        let skillId = 'inference';
+        if (qTypeLower.includes('comparison')) skillId = 'comparison';
+        else if (qTypeLower.includes('reliability') || qTypeLower.includes('utility')) skillId = 'reliability_utility';
+        else if (qTypeLower.includes('purpose')) skillId = 'purpose';
+        else if (qTypeLower.includes('assertion') || qTypeLower.includes('synthesis')) skillId = 'assertion_evaluation';
+        else if (qTypeLower.includes('srq')) skillId = 'srq_explanation_judgement';
+        else if (qTypeLower.includes('seq') || qTypeLower.includes('essay')) skillId = 'seq_essay_evaluation';
+
+        const subjectEnum = normalizeSubject(resolvedSubject);
+        const chapterId = resolvedTopic || 'general';
+        const key = cellKey(subjectEnum, chapterId, skillId);
+
+        // Get or create cell
+        let cell = cells.get(key);
+        if (!cell) {
+          cell = {
+            mastery_score: 0,
+            level_unlocked: 1,
+            streak: 0,
+            recent_misses: 0,
+            ease_factor: 2.3,
+            interval_days: 0,
+            last_reviewed_at: new Date(0),
+            due_at: new Date(0),
+            error_tags: new Map(),
+          };
+        }
+
+        // Classify outcome
+        const retryUsed = false; // TODO: track retry usage
+        const hintUsed = false; // TODO: track hint usage
+        const outcome = classifyOutcome(scoreLevel, errorType, retryUsed, hintUsed);
+
+        // Detect error tags
+        detectedTags = detectErrorTags(feedback, scoreLevel);
+
+        // Apply error tags to cell
+        let updatedCell = applyErrorTags(cell, detectedTags, outcome);
+
+        // Update cell using mastery engine
+        const level = Math.max(1, Math.min(4, extractLevelNumber(scoreLevel) || 1));
+        updatedCell = updateCell(updatedCell, outcome, level);
+
+        // Save to DB
+        await saveUserCell(supabaseForCells, authUserId, subjectEnum, chapterId, skillId, updatedCell);
+
+        updatedCellState = {
+          mastery_score: updatedCell.mastery_score,
+          level_unlocked: updatedCell.level_unlocked,
+          streak: updatedCell.streak,
+          recent_misses: updatedCell.recent_misses,
+          ease_factor: updatedCell.ease_factor,
+          interval_days: updatedCell.interval_days,
+          last_reviewed_at: updatedCell.last_reviewed_at.toISOString(),
+          due_at: updatedCell.due_at.toISOString(),
+          error_tags: Object.fromEntries(
+            Array.from(updatedCell.error_tags.entries()).map(([k, v]) => [k, {
+              count_7d: v.count_7d,
+              last_seen_at: v.last_seen_at.toISOString(),
+              clean_since_tag: v.clean_since_tag,
+            }])
+          ),
+        };
+      } catch (cellErr) {
+        console.warn('[grade] cell mastery update failed (non-fatal):', cellErr);
+      }
+    }
+
     const response = {
       score,
       errorType,
@@ -492,6 +572,10 @@ export async function POST(request: Request) {
       scoreLabel,
       _gradeQualityIssues: validationIssues,
       assessment_written: prevLevel !== newLevel,
+      // New mastery/SRS fields
+      outcome: authUserId ? (score >= 7 ? 'clean_pass' : score >= 4 ? 'assisted_pass' : 'incorrect') : undefined,
+      detected_error_tags: detectedTags,
+      updated_cell_state: updatedCellState,
     } as {
       score: number;
       errorType: string | null;
@@ -500,6 +584,9 @@ export async function POST(request: Request) {
       scoreLabel: string;
       _gradeQualityIssues: string[];
       assessment_written: boolean;
+      outcome?: 'clean_pass' | 'assisted_pass' | 'incorrect';
+      detected_error_tags?: string[];
+      updated_cell_state?: any;
     };
 
     return NextResponse.json(response);
