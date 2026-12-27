@@ -91,12 +91,42 @@ function NodeCircle({ node, onOpen }: { node: TimelineNode; onOpen: (n: Timeline
   );
 }
 
-export default function ActivityTimeline() {
+const HISTORY_UNITS: TimelineUnit[] = [
+  {
+    id: 'h1',
+    number: 1,
+    title: 'Source Analysis (History)',
+    progress: 0,
+    nodes: [
+      { id: 'h1', title: 'Inference', subtitle: 'Identify the source\'s message', state: 'active', kind: 'lesson', progress: { current: 0, total: 1 }, href: '/tips/sbq-source-analysis' },
+      { id: 'h2', title: 'Comparison', subtitle: 'Compare two sources', state: 'locked', kind: 'lesson', href: '/tips/sbq-comparison' },
+      { id: 'h3', title: 'Reliability', subtitle: 'Judge a source\'s trustworthiness', state: 'locked', kind: 'lesson', href: '/tips/sbq-reliability' },
+      { id: 'h4', title: 'Checkpoint', subtitle: 'Unit 1 mini-quiz', state: 'locked', kind: 'milestone' },
+      { id: 'h5', title: 'Purpose', subtitle: 'Identify the author\'s intent', state: 'locked', kind: 'lesson', href: '/tips/sbq-purpose' },
+    ],
+  },
+  {
+    id: 'h2u',
+    number: 2,
+    title: 'Essay Writing (History)',
+    progress: 0,
+    nodes: [
+      { id: 'h6', title: 'PEEL Structure', subtitle: 'Point, Evidence, Explain, Link', state: 'locked', kind: 'lesson', href: '/tips/peel-framework' },
+      { id: 'h7', title: 'Elaboration', subtitle: 'Add depth to your points', state: 'locked', kind: 'lesson', href: '/tips/common-mistakes' },
+      { id: 'h8', title: 'Conclusion', subtitle: 'Wrap up your argument', state: 'locked', kind: 'lesson', href: '/tips/intro-conclusions' },
+      { id: 'h9', title: 'Checkpoint', subtitle: 'Unit 2 mini-quiz', state: 'locked', kind: 'milestone' },
+      { id: 'h10', title: 'Full Essay', subtitle: 'Write a complete SEQ answer', state: 'locked', kind: 'lesson', href: '/tips/seq-history-guide' },
+    ],
+  },
+];
+
+export default function ActivityTimeline({ subject = 'social-studies' }: { subject?: 'social-studies' | 'history' }) {
   const [openNode, setOpenNode] = useState<TimelineNode | null>(null);
+  const units = subject === 'history' ? HISTORY_UNITS : MOCK_UNITS;
 
   return (
     <div className="flex flex-col gap-10 py-6">
-      {MOCK_UNITS.map((unit, ui) => (
+      {units.map((unit, ui) => (
         <section key={unit.id} className="relative">
           {/* Sticky unit header */}
           <div className="sticky top-0 z-20 bg-[#07090e]/95 backdrop-blur-md border-b border-slate-900/60 py-3 mb-6">

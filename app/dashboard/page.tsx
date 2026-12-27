@@ -8,7 +8,7 @@ import { useErrorToast } from '@/lib/use-error-toast';
 import { AI_CAPACITY_MESSAGE } from '@/lib/ai-capacity';
 import { supabase } from '@/utils/supabase';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import FeedbackModal from '@/app/components/FeedbackModal';
 import NotificationBell from '@/app/components/NotificationBell';
@@ -94,10 +94,18 @@ const LONG_WAIT_THRESHOLD_SECONDS = 10 * 60;
 
 export default function DashboardPage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const isHistoryDashboard = pathname?.startsWith('/dashboard/history') ?? false;
   const dropdownRef = useRef<HTMLDivElement>(null);
   const historyScrollRef = useRef<HTMLDivElement>(null);
 
   const [activeSubject, setActiveSubject] = useState('Social Studies');
+
+  // Set initial subject based on dashboard route
+  useEffect(() => {
+    const detected = pathname?.startsWith('/dashboard/history');
+    setActiveSubject(detected ? 'Elective History' : 'Social Studies');
+  }, [pathname]);
   const [selectedTopic, setSelectedTopic] = useState('Any Topic (Random Mix)');
   const [selectedSkill, setSelectedSkill] = useState('All Formats (SBCS + SEQ + SRQ Bundle)');
 
@@ -935,6 +943,23 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* Subject toggle: Social Studies / History */}
+            <div className="flex items-center gap-1 rounded-xl border border-indigo-600/50 bg-slate-950/50 p-1 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => router.push('/dashboard')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${!isHistoryDashboard ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                Social Studies
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push('/dashboard/history')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${isHistoryDashboard ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                History
+              </button>
+            </div>
             {/* Profile button, opens a simple 3-child settings panel */}
             <div className="flex items-center gap-2 flex-shrink-0">
               <div className="relative">
@@ -1007,7 +1032,7 @@ export default function DashboardPage() {
           <div className="xl:col-span-3 flex flex-col gap-4 min-h-0">
             {/* Ollie's Daily Practice — single primary CTA, top of screen */}
           {/* Activity Timeline - winding S-curve path of units and nodes */}
-          <ActivityTimeline />
+          <ActivityTimeline subject={isHistoryDashboard ? 'history' : 'social-studies'} />
           </div>
 
         {/* ── Progress strip: keep the primary CTA fully visible ── */}
