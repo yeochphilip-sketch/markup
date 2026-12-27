@@ -1035,44 +1035,6 @@ export default function DashboardPage() {
           <ActivityTimeline subject={isHistoryDashboard ? 'history' : 'social-studies'} />
           </div>
 
-        {/* ── Progress strip: keep the primary CTA fully visible ── */}
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-          {/* Daily goal / streak card */}
-          <div className="bg-slate-950/40 border border-indigo-600/50 rounded-2xl p-3 sm:p-4 flex items-center gap-3">
-            <div className="text-2xl sm:text-3xl leading-none flex-shrink-0">🔥</div>
-            <div>
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Current Streak</p>
-              <p className="text-lg font-black text-white font-mono">{streakData.current} days</p>
-              <p className="text-[9px] text-slate-500">Longest: {streakData.longest} days</p>
-            </div>
-            <div className="h-2 rounded-full bg-slate-900 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-700 ${dailyGoalMet ? 'bg-gradient-to-r from-emerald-400 to-emerald-500' : 'bg-gradient-to-r from-indigo-400 to-indigo-500'}`}
-                style={{ width: dailyGoalMet ? '100%' : `${(xpProgress.current / xpProgress.nextLevel) * 100}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Level / XP */}
-          <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl p-3 sm:p-4">
-            <div className="flex items-center gap-2 mb-1.5">
-              <div className="text-xl leading-none">{levelTitle === 'Novice' ? '🌱' : levelTitle === 'Apprentice' ? '🌿' : levelTitle === 'Journeyman' ? '🌳' : levelTitle === 'Expert' ? '🌲' : '⭐'}</div>
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Level {levelTitle}</p>
-            </div>
-            <p className="text-lg font-black text-white font-mono">{masteryPoints} XP</p>
-            <p className="text-[9px] text-slate-500">Next: {xpProgress.nextLevel} XP</p>
-          </div>
-
-          {/* Accomplishment / mastery */}
-          <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl p-3 sm:p-4">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-lg">🏆</span>
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Achievements</p>
-            </div>
-            <p className="text-lg font-black text-white">{achievements.length}</p>
-            <p className="text-[9px] text-slate-500">{ACHIEVEMENT_DEFS.reduce((acc, def) => acc + (achievements.includes(def.id) ? 1 : 0), 0)}/{ACHIEVEMENT_DEFS.length} unlocked</p>
-          </div>
-        </div>
       </div>
 
       {/* ── Model Answer Drawer ── */}
