@@ -30,11 +30,11 @@ const MOCK_UNITS: TimelineUnit[] = [
     title: 'Source Analysis Basics',
     progress: 60,
     nodes: [
-      { id: 'n1', title: 'Inference', subtitle: 'Identify the source\'s message', state: 'completed', kind: 'lesson', progress: { current: 1, total: 1 } },
-      { id: 'n2', title: 'Comparison', subtitle: 'Compare two sources', state: 'completed', kind: 'lesson', progress: { current: 1, total: 1 } },
-      { id: 'n3', title: 'Reliability', subtitle: 'Judge a source\'s trustworthiness', state: 'active', kind: 'lesson', progress: { current: 0, total: 1 }, href: '/dashboard/practice' },
+      { id: 'n1', title: 'Inference', subtitle: 'Identify the source\'s message', state: 'completed', kind: 'lesson', progress: { current: 1, total: 1 }, href: '/tips/sbq-source-analysis' },
+      { id: 'n2', title: 'Comparison', subtitle: 'Compare two sources', state: 'completed', kind: 'lesson', progress: { current: 1, total: 1 }, href: '/tips/sbq-comparison' },
+      { id: 'n3', title: 'Reliability', subtitle: 'Judge a source\'s trustworthiness', state: 'active', kind: 'lesson', progress: { current: 0, total: 1 }, href: '/tips/sbq-reliability' },
       { id: 'n4', title: 'Checkpoint', subtitle: 'Unit 1 mini-quiz', state: 'locked', kind: 'milestone' },
-      { id: 'n5', title: 'Purpose', subtitle: 'Identify the author\'s intent', state: 'locked', kind: 'lesson' },
+      { id: 'n5', title: 'Purpose', subtitle: 'Identify the author\'s intent', state: 'locked', kind: 'lesson', href: '/tips/sbq-purpose' },
     ],
   },
   {
@@ -43,11 +43,11 @@ const MOCK_UNITS: TimelineUnit[] = [
     title: 'Essay Writing',
     progress: 0,
     nodes: [
-      { id: 'n6', title: 'PEEL Structure', subtitle: 'Point, Evidence, Explain, Link', state: 'locked', kind: 'lesson' },
-      { id: 'n7', title: 'Elaboration', subtitle: 'Add depth to your points', state: 'locked', kind: 'lesson' },
-      { id: 'n8', title: 'Conclusion', subtitle: 'Wrap up your argument', state: 'locked', kind: 'lesson' },
+      { id: 'n6', title: 'PEEL Structure', subtitle: 'Point, Evidence, Explain, Link', state: 'locked', kind: 'lesson', href: '/tips/peel-framework' },
+      { id: 'n7', title: 'Elaboration', subtitle: 'Add depth to your points', state: 'locked', kind: 'lesson', href: '/tips/common-mistakes' },
+      { id: 'n8', title: 'Conclusion', subtitle: 'Wrap up your argument', state: 'locked', kind: 'lesson', href: '/tips/intro-conclusions' },
       { id: 'n9', title: 'Checkpoint', subtitle: 'Unit 2 mini-quiz', state: 'locked', kind: 'milestone' },
-      { id: 'n10', title: 'Full Essay', subtitle: 'Write a complete SEQ answer', state: 'locked', kind: 'lesson' },
+      { id: 'n10', title: 'Full Essay', subtitle: 'Write a complete SEQ answer', state: 'locked', kind: 'lesson', href: '/tips/seq-history-guide' },
     ],
   },
 ];
@@ -152,6 +152,7 @@ export default function ActivityTimeline() {
                         {node.state === 'completed' ? (
                           <button
                             type="button"
+                            onClick={() => node.href && (window.location.href = node.href)}
                             className="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 rounded-xl text-xs transition border-b-4 border-amber-800 active:translate-y-[2px] active:border-b-2"
                           >
                             Review

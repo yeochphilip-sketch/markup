@@ -28,7 +28,6 @@ import MobileSidebar from '@/app/components/MobileSidebar';
 import TestimonialPrompt, { recordCompletedScan, shouldShowTestimonial } from '@/app/components/TestimonialPrompt';
 import WeeklyDigestPanel from '@/app/components/WeeklyDigestPanel';
 import WaitlistGateModal from '@/app/components/WaitlistGateModal';
-import PracticeCard from '@/app/components/PracticeCard';
 import ActivityTimeline from '@/app/components/ActivityTimeline';
 import { getLevelConfig, getLevelTitle, getNextLevelXp, getPrevLevelXp, LEVEL_THRESHOLDS, playGradeCompleteSound, playLevelUpSound, playAchievementSound, isDailyGoalMet, ACHIEVEMENT_DEFS, calculateXpDecay, getDecayWarning } from '@/lib/gamification';
 import { getOllieFeedback, triggerStreakReminder } from '@/lib/ollie-dialogue';
@@ -1002,59 +1001,14 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* ── Main layout: clean hero + content area ── */}
-
-  {/* ── Custom Practice configurator (moved to top) ── */}
-  <div className="bg-slate-950/40 border border-slate-900/60 rounded-2xl p-4 space-y-3 mb-6">
-    <div className="flex items-center justify-between">
-      <span className="text-xs font-bold text-slate-400">Custom mode</span>
-      <button
-        type="button"
-        onClick={() => setIsCustomMode(prev => !prev)}
-        className={`relative w-10 h-5.5 rounded-full transition-colors ${isCustomMode ? "bg-indigo-500" : "bg-slate-700"}`}
-      >
-        <span className={`absolute top-0.5 w-4.5 h-4.5 rounded-full bg-white shadow transition-transform ${isCustomMode ? "translate-x-5" : "translate-x-0.5"}`} />
-      </button>
-    </div>
   </div>
       <div className="flex-1 flex flex-col p-6 sm:p-8 gap-6 sm:gap-8 max-h-[calc(100vh-64px)] overflow-y-auto">
 
           <div className="xl:col-span-3 flex flex-col gap-4 min-h-0">
             {/* Ollie's Daily Practice — single primary CTA, top of screen */}
-            <PracticeCard
-              ollieState={ollieState || 'neutral'}
-              ollieSpeech={ollieSpeech || "Ollie's waiting for your answer..."}
-              ollieConfetti={ollieConfetti}
-              bestTime={dailyGoalMet ? streakData.current : 0}
-              showStartButton={true}
-              startButtonLabel="Start 10-Min Practice"
-              startButtonDisabled={isGenerating || isGrading || isAuthLoading || showGuestBanner}
-              onCardClick={() => { if (showGuestBanner) setShowGuestBanner(false); }}
-              onStartClick={() => {
-                if (showGuestBanner) {
-                  setShowGuestBanner(false);
-                  return;
-                }
-                // Trigger practice start: generate a challenge (if needed) then begin 10 min
-                if (!isGenerating && !isGrading) {
-                  setIsGenerating(true);
-                  // Simulate a 10-min practice session start
-                  setShowConfetti(false);
-                  // After a short simulated delay, reset and celebrate
-                  setTimeout(() => {
-                    setIsGenerating(false);
-                    setShowConfetti(true);
-                    setTimeout(() => setShowConfetti(false), 3000);
-                  }, 1500);
-                }
-              }}
-            />
-          </div>
-
           {/* Activity Timeline - winding S-curve path of units and nodes */}
           <ActivityTimeline />
+          </div>
 
         {/* ── Progress strip: keep the primary CTA fully visible ── */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
