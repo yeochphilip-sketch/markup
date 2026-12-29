@@ -12,6 +12,8 @@ import { checkSupabaseRateLimit, GRADE_LIMIT, rateLimitResponse } from '@/lib/ra
 import { getXpForLevel, DAILY_GOAL_BONUS_XP, getStreakBonus, calculateXpDecay, checkNewAchievements } from '@/lib/gamification';
 import { updateCell, type CellState } from '@/lib/mastery-engine';
 import { loadUserCells, saveUserCell, normalizeSubject, classifyOutcome, detectErrorTags, applyErrorTags, dbRowToCellState, cellKey } from '@/lib/cell-mastery';
+import { getPracticeQuestion } from '@/lib/questions';
+import { getChapterByIdOrTitle } from '@/lib/chapter-seed-data';
 
 const groq = createOpenAI({
   baseURL: 'https://api.groq.com/openai/v1',
@@ -87,7 +89,7 @@ async function tryGradeWithFallbacks(
   request: Request,
   system: string,
   prompt: string,
-): Promise<{ score: number; errorType: string | null; scoreLevel: string; scoreLabel: string; feedback: string; modelAnswerConfidence: number; gradingConfidence: number }> {
+): Promise<{ score: number; errorType: string | null; scoreLevel: string; scoreLabel: string; feedback: string; modelAnswerConfidence: number; gradingConfidence: number; outcome: string; score_0_to_100: number; criteria_results: { criterion: string; met: boolean; note: string }[]; detected_error_tags: string[]; feedback_summary: string; model_answer_snippet: string }> {
   const attempts = [
     { model: groq('llama-3.3-70b-versatile'), label: 'Groq Llama 3.3 70B', temp: 0.2 },
     { model: groq('llama-3.1-8b-instant'), label: 'Groq Llama 3.1 8B', temp: 0.2 },
@@ -107,7 +109,7 @@ async function tryGradeWithFallbacks(
     try {
       const result = await generateText({
         model: attempt.model,
-        system: system + '\n\nOutput JSON ONLY with these exact keys: {"score":number,"errorType":"REPEATED_POINT|NO_ELABORATION|null","feedback":"string (min 10 chars)","scoreLevel":"L0|L1|L2|L3|L4|A1","scoreLabel":"string (at least 4 chars)"}',
+        system: system + '\n\nOutput JSON ONLY with these exact keys: {"score":number,"errorType":"REPEATED_POINT|NO_ELABORATION|null","feedback":"string (min 10 chars)","scoreLevel":"L0|L1|L2|L3|L4|A1","scoreLabel":"string (at least 4 chars)","outcome":"clean_pass|assisted_pass|incorrect","score_0_to_100":0,"criteria_results":[{"criterion":"string","met":true,"note":"brief 1-sentence reason"}],"detected_error_tags":["valid_error_tag"],"feedback_summary":"1-2 sentence encouraging specific explanation","model_answer_snippet":"1-2 sentence exemplar"}',
         prompt,
         temperature: attempt.temp,
         abortSignal: controller.signal,
@@ -125,11 +127,25 @@ async function tryGradeWithFallbacks(
       const modelAnswerConfidence = Number((rawText.modelAnswerConfidence as number) || 0.5);
       const gradingConfidence = Number((rawText.gradingConfidence as number) || 0.5);
 
+      // New strict-JSON rubric fields (with safe fallbacks)
+      const outcome = String(rawText.outcome || (score >= 7 ? 'clean_pass' : score >= 4 ? 'assisted_pass' : 'incorrect'));
+      const score_0_to_100 = Number.isFinite(rawText.score_0_to_100 as number)
+        ? Number(rawText.score_0_to_100)
+        : Math.max(0, Math.min(100, score * 10));
+      const criteria_results = Array.isArray(rawText.criteria_results)
+        ? (rawText.criteria_results as { criterion: string; met: boolean; note: string }[])
+        : [];
+      const detected_error_tags = Array.isArray(rawText.detected_error_tags)
+        ? (rawText.detected_error_tags as string[])
+        : [];
+      const feedback_summary = String(rawText.feedback_summary || feedback || '');
+      const model_answer_snippet = String(rawText.model_answer_snippet || '');
+
       if (isNaN(score) || !['REPEATED_POINT', 'NO_ELABORATION', null].includes(errorType)) {
         throw new Error(`Invalid score or errorType from LLM: score=${score}, errorType=${errorType}`);
       }
 
-      return { score, errorType, scoreLevel, scoreLabel, feedback, modelAnswerConfidence, gradingConfidence };
+      return { score, errorType, scoreLevel, scoreLabel, feedback, modelAnswerConfidence, gradingConfidence, outcome, score_0_to_100, criteria_results, detected_error_tags, feedback_summary, model_answer_snippet };
     } catch (err) {
       clearTimeout(timeout);
       const msg = err instanceof Error ? err.message : String(err);
@@ -339,6 +355,12 @@ export async function POST(request: Request) {
       sourceD,
       sourceEProvenance,
       sourceE,
+      evaluationCriteria,
+      sourceSnippet,
+      secondarySourceSnippet,
+      examKeywords,
+      level: bodyLevel,
+      chapterId,
     } = body as {
       sbcsAnswer?: string;
       seqAnswer?: string;
@@ -358,6 +380,12 @@ export async function POST(request: Request) {
       sourceD?: string;
       sourceEProvenance?: string;
       sourceE?: string;
+      evaluationCriteria?: string[];
+      sourceSnippet?: string;
+      secondarySourceSnippet?: string;
+      examKeywords?: string[];
+      level?: number;
+      chapterId?: string;
     };
 
     if (bodyUserId && !authUserId) {
@@ -402,6 +430,39 @@ export async function POST(request: Request) {
       activeSections,
     });
 
+    // ── Resolve practice-question rubric context ──
+    let resolvedCriteria = evaluationCriteria;
+    let resolvedSourceSnippet = sourceSnippet;
+    let resolvedSecondarySnippet = secondarySourceSnippet;
+    let resolvedExamKeywords = examKeywords;
+    // Look up from question bank if not provided
+    if ((!resolvedCriteria || resolvedCriteria.length === 0) || !resolvedSourceSnippet) {
+      try {
+        const chapter = getChapterByIdOrTitle(resolvedTopic) || getChapterByIdOrTitle(chapterId || '');
+        const chapterIdResolved = chapter?.chapter_id || chapterId || resolvedTopic;
+        // Map questionType to skill_id
+        const qTypeLower = (resolvedQuestionType || '').toLowerCase();
+        let skillId = 'inference';
+        if (qTypeLower.includes('comparison')) skillId = 'comparison';
+        else if (qTypeLower.includes('reliability') || qTypeLower.includes('utility')) skillId = 'reliability_utility';
+        else if (qTypeLower.includes('purpose')) skillId = qTypeLower.includes('context') ? 'purpose_with_context' : 'purpose';
+        else if (qTypeLower.includes('assertion') || qTypeLower.includes('synthesis')) skillId = 'assertion_evaluation';
+        else if (qTypeLower.includes('srq')) skillId = 'srq_explanation_judgement';
+        else if (qTypeLower.includes('seq') || qTypeLower.includes('essay')) skillId = 'seq_essay_evaluation';
+        const subjectEnum = normalizeSubject(resolvedSubject);
+        const lvl = bodyLevel || 1;
+        const pq = getPracticeQuestion(subjectEnum, chapterIdResolved, skillId, lvl);
+        if (pq) {
+          if (!resolvedCriteria || resolvedCriteria.length === 0) resolvedCriteria = pq.evaluation_criteria;
+          if (!resolvedSourceSnippet) resolvedSourceSnippet = pq.source_snippet;
+          if (!resolvedSecondarySnippet) resolvedSecondarySnippet = pq.secondary_source_snippet;
+          if (!resolvedExamKeywords || resolvedExamKeywords.length === 0) resolvedExamKeywords = pq.exam_keywords;
+        }
+      } catch (lookupErr) {
+        console.warn('[grade] question bank lookup failed (non-fatal):', lookupErr);
+      }
+    }
+
     const userPrompt = getGradeUserPrompt({
       questionPrompt: questionPrompt ?? '(not provided)',
       subject: resolvedSubject,
@@ -420,9 +481,14 @@ export async function POST(request: Request) {
       sourceD,
       sourceEProvenance,
       sourceE,
+      evaluationCriteria: resolvedCriteria,
+      sourceSnippet: resolvedSourceSnippet,
+      secondarySourceSnippet: resolvedSecondarySnippet,
+      examKeywords: resolvedExamKeywords,
+      level: bodyLevel,
     });
 
-    let { score, errorType, scoreLevel, scoreLabel, feedback, modelAnswerConfidence, gradingConfidence } = await tryGradeWithFallbacks(
+    let { score, errorType, scoreLevel, scoreLabel, feedback, modelAnswerConfidence, gradingConfidence, outcome, score_0_to_100, criteria_results, detected_error_tags, feedback_summary, model_answer_snippet } = await tryGradeWithFallbacks(
       request,
       systemPrompt,
       userPrompt
@@ -529,8 +595,9 @@ export async function POST(request: Request) {
         const hintUsed = false; // TODO: track hint usage
         const outcome = classifyOutcome(scoreLevel, errorType, retryUsed, hintUsed);
 
-        // Detect error tags
-        detectedTags = detectErrorTags(feedback, scoreLevel);
+        // Detect error tags (merge heuristic + AI-provided)
+        const heuristicTags = detectErrorTags(feedback, scoreLevel);
+        detectedTags = [...new Set([...heuristicTags, ...(detected_error_tags || [])])];
 
         // Apply error tags to cell
         let updatedCell = applyErrorTags(cell, detectedTags, outcome);
@@ -572,9 +639,13 @@ export async function POST(request: Request) {
       scoreLabel,
       _gradeQualityIssues: validationIssues,
       assessment_written: prevLevel !== newLevel,
-      // New mastery/SRS fields
-      outcome: authUserId ? (score >= 7 ? 'clean_pass' : score >= 4 ? 'assisted_pass' : 'incorrect') : undefined,
+      // New rubric fields
+      outcome,
+      score_0_to_100,
+      criteria_results,
       detected_error_tags: detectedTags,
+      feedback_summary,
+      model_answer_snippet,
       updated_cell_state: updatedCellState,
     } as {
       score: number;
@@ -584,8 +655,12 @@ export async function POST(request: Request) {
       scoreLabel: string;
       _gradeQualityIssues: string[];
       assessment_written: boolean;
-      outcome?: 'clean_pass' | 'assisted_pass' | 'incorrect';
-      detected_error_tags?: string[];
+      outcome?: string;
+      score_0_to_100?: number | undefined;
+      criteria_results?: { criterion: string; met: boolean; note: string }[] | undefined;
+      detected_error_tags?: string[] | undefined;
+      feedback_summary?: string | undefined;
+      model_answer_snippet?: string | undefined;
       updated_cell_state?: any;
     };
 

@@ -10,6 +10,8 @@ import { parseJsonWithRepair } from '@/lib/json-repair';
 import { AiCapacityError, isAiCapacityError, aiCapacityResponse, estimateRetryAfterSeconds, AI_CAPACITY_MESSAGE } from '@/lib/ai-capacity';
 import { checkSupabaseRateLimit, GENERATE_QUESTION_LIMIT, rateLimitResponse } from '@/lib/rate-limit-supabase';
 import { getChapterByIdOrTitle, getPrimarySourceSnippet } from '@/lib/chapter-seed-data';
+import { getPracticeQuestion } from '@/lib/questions';
+import { normalizeSubject } from '@/lib/cell-mastery';
 
 const groq = createOpenAI({
   baseURL: 'https://api.groq.com/openai/v1',
@@ -804,6 +806,25 @@ Previous attempt had issues: ${validationIssues.join('; ')}.`.trim(),
         resultWithTrial.fun_hook = chapter.fun_hook;
         resultWithTrial.exam_keywords = chapter.exam_keywords;
         resultWithTrial.chapter_id = chapter.chapter_id;
+        // Attach practice-question evaluation criteria (best-effort, level 1)
+        try {
+          const qTypeLower = (resolvedQuestionType || '').toLowerCase();
+          let skillId = 'inference';
+          if (qTypeLower.includes('comparison')) skillId = 'comparison';
+          else if (qTypeLower.includes('reliability') || qTypeLower.includes('utility')) skillId = 'reliability_utility';
+          else if (qTypeLower.includes('purpose')) skillId = qTypeLower.includes('context') ? 'purpose_with_context' : 'purpose';
+          else if (qTypeLower.includes('assertion') || qTypeLower.includes('synthesis')) skillId = 'assertion_evaluation';
+          else if (qTypeLower.includes('srq')) skillId = 'srq_explanation_judgement';
+          else if (qTypeLower.includes('seq') || qTypeLower.includes('essay')) skillId = 'seq_essay_evaluation';
+          const pq = getPracticeQuestion(normalizeSubject(resolvedSubject), chapter.chapter_id, skillId, 1);
+          if (pq) {
+            resultWithTrial.evaluation_criteria = pq.evaluation_criteria;
+            resultWithTrial.target_error_tags = pq.target_error_tags;
+            resultWithTrial.secondary_source_id = pq.secondary_source_id;
+          }
+        } catch {
+          // non-fatal
+        }
       }
     } catch (srcErr) {
       console.warn('[generate] source attach failed (non-fatal):', srcErr);

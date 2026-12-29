@@ -1470,8 +1470,14 @@ export function getGradeUserPrompt(params: {
   sourceCProvenance?: string;
   sourceDProvenance?: string;
   sourceEProvenance?: string;
+  /** Practice-question criteria / source / keywords for rubric-based evaluation */
+  evaluationCriteria?: string[];
+  sourceSnippet?: string;
+  secondarySourceSnippet?: string;
+  examKeywords?: string[];
+  level?: number;
 }): string {
-  const { questionPrompt, subject, topic, questionType, sbcsAnswer, seqAnswer, srqAnswer, sourceA, sourceB, sourceAProvenance, sourceBProvenance, sourceC, sourceD, sourceE, sourceCProvenance, sourceDProvenance, sourceEProvenance } = params;
+  const { questionPrompt, subject, topic, questionType, sbcsAnswer, seqAnswer, srqAnswer, sourceA, sourceB, sourceAProvenance, sourceBProvenance, sourceC, sourceD, sourceE, sourceCProvenance, sourceDProvenance, sourceEProvenance, evaluationCriteria, sourceSnippet, secondarySourceSnippet, examKeywords, level } = params;
 
   // Only include sections that were actually written
   const sections: string[] = [];
@@ -1494,6 +1500,23 @@ export function getGradeUserPrompt(params: {
       }\n`
     : '';
 
+  // Build rubric context section if criteria/source/exam_keywords provided
+  let rubricContext = '';
+  if (evaluationCriteria && evaluationCriteria.length > 0) {
+    const criteriaList = evaluationCriteria.slice(0, 5).join('\n\n');
+    rubricContext = `\nRUBRIC EVALUATION CRITERIA (student answers must be assessed against these criteria):\n${criteriaList}\n`;
+  }
+  if (sourceSnippet) {
+    rubricContext += `\nSTUDENT'S SOURCE SNIPPET (for reference):\n"${sourceSnippet}"`;
+  }
+  if (secondarySourceSnippet) {
+    rubricContext += `\nSECONDARY SOURCE SNIPPET\n"${secondarySourceSnippet}"`;
+  }
+  if (examKeywords && examKeywords.length > 0) {
+    const kwList = examKeywords.join(', ');
+    rubricContext += `\nEXAM KEYWORDS: ${kwList}\n`;
+  }
+
   return `
 QUESTION PROMPT:
 ${questionPrompt || '(not provided)'}
@@ -1501,8 +1524,7 @@ ${questionPrompt || '(not provided)'}
 SUBJECT: ${subject}
 TOPIC: ${topic}
 SKILL TRACK: ${questionType}
-${sourcesSection}
-STUDENT ESSAY (submitted sections only):
+${sourcesSection}${rubricContext}STUDENT ESSAY (submitted sections only):
 """
 ${combinedAnswer}
 """
