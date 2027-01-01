@@ -7,11 +7,18 @@ import { useRouter } from 'next/navigation';
 import LoadingSpinner from '@/app/components/LoadingSpinner';
 
 export default function PracticePage() {
+  // Audio for correct answer (created on client only)
+  const correctSound = typeof window !== 'undefined' ? new Audio('/sounds/correct.mp3') : null;
   const router = useRouter();
 
   // State for Ollie mascot
   const [ollieState, setOllieState] = useState<'neutral' | 'celebrating' | 'disappointed' | 'angry'>('neutral');
   const [ollieRoast, setOllieRoast] = useState<string>('');
+
+  // State for answer input and progression
+  const [userAnswer, setUserAnswer] = useState('');
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [answerResult, setAnswerResult] = useState<{passed: boolean; score: number | null; feedback: string} | null>(null);
 
   // Simulate grading API response - in real app, this comes from /api/grade
   const [gradingResult, setGradingResult] = useState<{
@@ -60,6 +67,51 @@ export default function PracticePage() {
     setOllieRoast(ollieFeedback.roast);
   };
 
+  // Handle answer submission with AI evaluation
+  const handleAnswerSubmit = async (answer: string) => {
+    try {
+      const res = await fetch('/api/grade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject: 'ss',
+          topic: 'Sample Topic',
+          sbcsAnswer: answer,
+          questionType: 'inference',
+          userId: 'test-user',
+        }),
+      });
+      const data = await res.json();
+
+      const passed = (data.score ?? 0) >= 5;
+      setAnswerResult({
+        passed,
+        score: data.score,
+        feedback: data.feedback || 'No feedback received',
+      });
+
+      if (passed) {
+        if (correctSound) {
+          correctSound.currentTime = 0;
+          correctSound.play().catch(() => {
+            /* autoplay blocked */
+          });
+        }
+      }
+
+      const ollieFeedback = getOllieFeedback(data.score ?? 0, data.errorType, 10);
+      setOllieState(ollieFeedback.state);
+      setOllieRoast(ollieFeedback.roast);
+    } catch (err) {
+      console.error('Grading failed:', err);
+      setAnswerResult({
+        passed: false,
+        score: null,
+        feedback: 'Grading service unavailable',
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-100 font-sans p-6">
       <div className="max-w-2xl mx-auto">
@@ -99,23 +151,50 @@ export default function PracticePage() {
           )}
         </div>
 
-        {/* grading Result Display */}
-        {gradingResult && (
-          <div className="mt-8 p-5 bg-slate-950/80 border border-indigo-500/30 rounded-2xl">
-            <h3 className="text-[10px] font-black tracking-widest text-indigo-400 uppercase mb-3">Grade Result</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Score</p>
-                <p className="text-2xl font-black text-indigo-400 font-mono">{gradingResult.score}/10</p>
-              </div>
-              <div>
-                <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Level</p>
-                <p className="text-2xl font-black text-emerald-400 font-mono">{gradingResult.scoreLevel}</p>
-              </div>
+        {/* Activity Area */}
+        <div className="mt-8">
+          {answerResult ? (
+            <div className="mb-6 p-4 bg-slate-950/80 border border-indigo-500/30 rounded-xl text-center">
+              <h3 className="text-[10px] font-black tracking-widest text-indigo-400 uppercase mb-2">Your Answer</h3>
+              <p className={`text-sm font-medium ${answerResult.passed ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {answerResult.passed
+                  ? 'Correct! Well done.'
+                  : `Needs improvement: ${answerResult.feedback}`}
+              </p>
+              <button
+                onClick={() => setCurrentQuestionIndex((prev) => prev + 1)}
+                className="mt-3 py-2 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-500 text-white transition"
+              >
+                Next Question →
+              </button>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">{gradingResult.feedback}</p>
-          </div>
-        )}
+          ) : (
+            <div className="mb-6">
+              <h3 className="text-[10px] font-black tracking-widest text-indigo-400 uppercase mb-3">Practice Question</h3>
+              <p className="text-[11px] text-slate-400 mb-4">
+                Write a short answer about the topic below. Focus on making a clear inference.
+              </p>
+              <p className="text-[10px] font-medium text-indigo-400">Practice question {currentQuestionIndex + 1}</p>
+              <textarea
+                rows={4}
+                className="w-full py-3 px-4 rounded-xl border border-slate-700 bg-slate-950 text-slate-100 font-small focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none"
+                placeholder="Your answer here..."
+                onChange={(e) => setUserAnswer(e.target.value)}
+              />
+              <button
+                onClick={() => handleAnswerSubmit(userAnswer || '')}
+                className="w-full py-3 rounded-xl font-bold transition bg-indigo-600 hover:bg-indigo-500 text-white mt-3"
+              >
+                Submit Answer
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Progress indicator */}
+        <div className="mt-6 text-center">
+          <p className="text-[10px] text-slate-500">Question {currentQuestionIndex + 1} of 5</p>
+        </div>
 
         {/* Re-grade Button */}
         {!gradingResult && (

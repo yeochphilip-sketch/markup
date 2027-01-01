@@ -11,7 +11,8 @@ import { AiCapacityError, isAiCapacityError, aiCapacityResponse, estimateRetryAf
 import { checkSupabaseRateLimit, GENERATE_QUESTION_LIMIT, rateLimitResponse } from '@/lib/rate-limit-supabase';
 import { getChapterByIdOrTitle, getPrimarySourceSnippet } from '@/lib/chapter-seed-data';
 import { getPracticeQuestion } from '@/lib/questions';
-import { normalizeSubject } from '@/lib/cell-mastery';
+import { normalizeSubject, loadUserCells } from '@/lib/cell-mastery';
+import { buildSession } from '@/lib/mastery-engine';
 
 const groq = createOpenAI({
   baseURL: 'https://api.groq.com/openai/v1',
@@ -828,6 +829,24 @@ Previous attempt had issues: ${validationIssues.join('; ')}.`.trim(),
       }
     } catch (srcErr) {
       console.warn('[generate] source attach failed (non-fatal):', srcErr);
+    }
+
+    // ── Build practice session using mastery engine ──
+    try {
+      if (userId && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+        // Reuse the client from the persistence block above
+        const client = process.env.SUPABASE_SERVICE_ROLE_KEY
+          ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
+          : await getServerSupabase();
+        const cells = await loadUserCells(client, userId);
+        // Look up chapter for session builder
+        const chapterInfo = getChapterByIdOrTitle(resolvedTopic);
+        const activeChapter = chapterInfo?.chapter_id ?? null;
+        const session = buildSession(userId, activeChapter, cells, 5);
+        resultWithTrial.session = session;
+      }
+    } catch (sessionErr) {
+      console.warn('[generate] session build failed (non-fatal):', sessionErr);
     }
 
     return NextResponse.json(result);
