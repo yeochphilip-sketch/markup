@@ -76,10 +76,9 @@ function NodeCircle({ node, onOpen }: { node: TimelineNode; onOpen: (n: Timeline
   return (
     <button
       type="button"
-      onClick={() => node.state !== 'locked' && onOpen(node)}
-      disabled={node.state === 'locked'}
+      onClick={() => onOpen(node)}
       aria-label={`${node.title} — ${node.state}`}
-      className={`${base} ${color} ${node.state === 'locked' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:scale-105'}`}
+      className={`${base} ${color} ${node.state === 'locked' ? 'cursor-pointer opacity-60 hover:opacity-80' : 'cursor-pointer hover:scale-105'}`}
     >
       {icon}
       {node.state === 'active' && (
@@ -179,7 +178,11 @@ export default function ActivityTimeline({ subject = 'social-studies' }: { subje
                         </p>
                       )}
                       <div className="flex gap-2">
-                        {node.state === 'completed' ? (
+                        {node.state === 'locked' ? (
+                          <div className="flex-1 text-center text-[10px] font-bold text-slate-500 py-2 rounded-xl border border-slate-800 bg-slate-900/50">
+                            🔒 Locked — complete previous activities to unlock
+                          </div>
+                        ) : node.state === 'completed' ? (
                           <button
                             type="button"
                             onClick={() => node.href && (window.location.href = '/activities' + node.href.replace('/tips/', ''))}
