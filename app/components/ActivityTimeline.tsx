@@ -182,7 +182,7 @@ export default function ActivityTimeline({ subject = 'social-studies' }: { subje
                         {node.state === 'completed' ? (
                           <button
                             type="button"
-                            onClick={() => node.href && (window.location.href = node.href)}
+                            onClick={() => node.href && window.location.href = '/activities' + node.href.replace('/tips/', '')}
                             className="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 rounded-xl text-xs transition border-b-4 border-amber-800 active:translate-y-[2px] active:border-b-2"
                           >
                             Review
@@ -190,7 +190,7 @@ export default function ActivityTimeline({ subject = 'social-studies' }: { subje
                         ) : (
                           <button
                             type="button"
-                            onClick={() => node.href && (window.location.href = node.href)}
+                            onClick={() => node.href && window.location.href = '/activities' + node.href.replace('/tips/', '')}
                             className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-xl text-xs transition border-b-4 border-indigo-800 active:translate-y-[2px] active:border-b-2"
                           >
                             Start
