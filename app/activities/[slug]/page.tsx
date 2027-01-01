@@ -8,13 +8,12 @@ export const metadata = {
 };
 
 export default function ActivitiesPage() {
-  const { slug } = useParams();
 
   return (
     <main className="min-h-screen bg-[#07090e] text-slate-100 font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <h1 className="text-2xl font-black text-indigo-500 tracking-wider mb-6">
-          Practice Activity: {slug || 'General'}
+          Practice Activity
         </h1>
 
         <p className="text-slate-400 mb-8">
@@ -26,7 +25,7 @@ export default function ActivitiesPage() {
             Activity Content
           </h2>
           <p className="text-slate-400">
-            This activity focuses on the skill associated with: {slug || 'your selected topic'}.
+            This activity focuses on applying what you learned.
           </p>
           <p className="text-slate-400">
             Generate questions, submit answers, and receive AI-powered grading feedback
